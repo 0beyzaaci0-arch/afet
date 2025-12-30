@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Basit Oyun: AI Afet Görevleri</title>
+  <style>
+    body{margin:0; font-family:Arial, sans-serif; background:#f3f8ff; color:#0f172a;}
+    .wrap{max-width:820px; margin:0 auto; padding:18px;}
+    header{background:#ffffff; border:2px solid #e2e8f0; border-radius:16px; padding:14px 14px;}
+    h1{margin:0; font-size:22px;}
+    .sub{margin:6px 0 0; color:#475569; font-size:14px; line-height:1.35;}
+
+    .hud{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
+    .pill{background:#0ea5e9; color:#fff; padding:8px 10px; border-radius:999px; font-weight:700;}
+    .pill.gray{background:#334155;}
+
+    .card{background:#fff; border:2px solid #e2e8f0; border-radius:16px; padding:14px; margin-top:12px;}
+    .qtitle{display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;}
+    .qtitle b{font-size:16px;}
+    .tag{font-size:12px; background:#eff6ff; border:1px dashed #93c5fd; color:#1d4ed8; padding:6px 10px; border-radius:999px;}
+
+    .qtext{margin:10px 0 0; font-size:17px; line-height:1.4;}
+    .btns{display:grid; gap:10px; margin-top:12px;}
+    button{border:2px solid #cbd5e1; background:#f8fafc; padding:10px 12px; border-radius:14px; cursor:pointer; font-size:16px; text-align:left;}
+    button:hover{background:#eef2ff;}
+    button:disabled{opacity:.8; cursor:default;}
+    .ok{border-color:#16a34a; background:#dcfce7;}
+    .bad{border-color:#dc2626; background:#fee2e2;}
+
+    .feedback{margin-top:12px; padding:12px; border-radius:14px; border:2px solid #e2e8f0; background:#f8fafc; display:none;}
+    .feedback.show{display:block;}
+    .fbHead{display:flex; gap:10px; align-items:flex-start;}
+    .icon{width:30px; height:30px; border-radius:10px; display:grid; place-items:center; font-weight:900;}
+    .icon.ok{background:#dcfce7; color:#166534; border:2px solid #bbf7d0;}
+    .icon.bad{background:#fee2e2; color:#991b1b; border:2px solid #fecaca;}
+    .fbText{margin:6px 0 0; color:#475569; line-height:1.35;}
+
+    .controls{display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap; align-items:center; margin-top:12px;}
+    .primary{background:#ffb703; border:2px solid #f59e0b; padding:10px 12px; border-radius:14px; font-weight:800; cursor:pointer;}
+    .ghost{background:#fff; border:2px solid #cbd5e1; padding:10px 12px; border-radius:14px; cursor:pointer;}
+
+    .mini{color:#64748b; font-size:13px; line-height:1.35;}
+    .end{display:none;}
+    .end.show{display:block;}
+    ul{margin:8px 0 0; padding-left:18px; color:#0f172a;}
+    li{margin:6px 0;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🎮 Basit Oyun: AI Afet Görevleri</h1>
+      <p class="sub">
+        Amaç: Yapay zekânın (AI) <b>doğa olaylarını inceleme</b> ve <b>çözüm üretme</b> rolünü örneklerle öğrenmek.
+        <br/>MEB: <b>F.6.1.1.1</b> (bilimsel bilgi–günlük yaşam) + <b>F.6.4.2.1</b> (teknolojinin etkileri)
+      </p>
+      <div class="hud">
+        <div class="pill">Skor: <span id="score">0</span></div>
+        <div class="pill gray">Soru: <span id="prog">1</span>/<span id="total">6</span></div>
+      </div>
+    </header>
+
+    <section class="card" id="game">
+      <div class="qtitle">
+        <b id="qname">Görev</b>
+        <span class="tag" id="qtag">Deprem</span>
+      </div>
+      <div class="qtext" id="qtext"></div>
+      <div class="btns" id="btns"></div>
+
+      <div class="feedback" id="fb">
+        <div class="fbHead">
+          <div class="icon" id="fbIcon">✓</div>
+          <div>
+            <b id="fbTitle">Doğru!</b>
+            <div class="fbText" id="fbText"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="ghost" id="restart">🔄 Yeniden Başla</button>
+        <div class="mini" id="hint">İpucu: AI çok veriyi hızlı analiz eder (sensör, uydu, kamera).</div>
+        <button class="primary" id="next" disabled>➡️ Sonraki</button>
+      </div>
+    </section>
+
+    <section class="card end" id="end">
+      <h2 style="margin:0 0 6px;">🏁 Bitti! Öğrendiklerin</h2>
+      <div class="mini">Bu maddeleri sınıfta tartışabilirsiniz:</div>
+      <ul>
+        <li><b>Deprem:</b> AI depremi durdurmaz; <b>erken uyarı</b>, <b>hasar tespiti</b> ve <b>ekip yönlendirme</b> ile kaybı azaltır.</li>
+        <li><b>Sel:</b> Yağış + dere sensörü + harita verisiyle <b>riskli yerleri</b> bulup erken uyarı verir.</li>
+        <li><b>Yangın:</b> Kamera/ısı sensöründen <b>duman-alev</b> belirtilerini erken fark eder.</li>
+        <li><b>Fırtına:</b> Daha iyi <b>hava tahmini</b> ile plan yapmayı kolaylaştırır (okul gezisi, ulaşım).</li>
+        <li><b>Teknolojinin etkisi:</b> Fayda sağlar ama <b>hata payı</b> ve <b>veri gizliliği</b> için dikkat gerekir.</li>
+      </ul>
+      <div class="controls" style="margin-top:12px;">
+        <button class="primary" id="again">🔁 Tekrar Oyna</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const qs = [
+      {
+        name: "Görev 1",
+        tag: "Deprem",
+        text: "Depremden sonra arama-kurtarma ekipleri hangi mahalleye önce gitmeli? AI en doğru nasıl yardımcı olur?",
+        options: [
+          {t:"Uydu/dron görüntülerini analiz edip en çok hasarlı bölgeleri işaretler.", ok:true},
+          {t:"Depremi geri alır ve her şeyi düzeltir.", ok:false},
+          {t:"Hiç veri kullanmadan rastgele mahalle seçer.", ok:false}
+        ],
+        exp: "AI; dron/uydu görüntülerinden yıkımı hızlı bulur, ekipleri doğru yere yönlendirir. Bu, teknolojinin insan hayatına olumlu etkisine örnektir."
+      },
+      {
+        name: "Görev 2",
+        tag: "Deprem",
+        text: "Bazı ülkelerde deprem erken uyarı sistemi vardır. Bu sistem AI ile ne kazandırır?",
+        options: [
+          {t:"Birkaç saniyelik erken uyarı ile trenin yavaşlaması, asansörün durması gibi önlemler alınır.", ok:true},
+          {t:"Depremi tamamen engeller, hiç sallanmaz.", ok:false},
+          {t:"Sadece deprem hakkında film önerir.", ok:false}
+        ],
+        exp: "AI, sensörlerden gelen veriyi çok hızlı değerlendirerek saniyeler kazandırabilir. Bu saniyeler bile güvenlik için değerlidir."
+      },
+      {
+        name: "Görev 3",
+        tag: "Sel",
+        text: "Şiddetli yağmur geliyor. Sel riski için AI hangi verileri birlikte incelemek ister?",
+        options: [
+          {t:"Yağış miktarı + dere seviyesi sensörü + arazinin eğimi (harita).", ok:true},
+          {t:"Sadece insanların kıyafet rengi.", ok:false},
+          {t:"Sadece bir kişinin tahmini.", ok:false}
+        ],
+        exp: "AI farklı kaynakları birleştirince sel riskini daha iyi tahmin eder ve risk haritası çıkarabilir."
+      },
+      {
+        name: "Görev 4",
+        tag: "Sel",
+        text: "Sel sırasında en tehlikeli yerlerden biri hangisi olabilir? (AI uyarılarında da sık geçer.)",
+        options: [
+          {t:"Dere yatağına yakın yerler ve bodrum/alt katlar.", ok:true},
+          {t:"Yüksek tepe noktaları.", ok:false},
+          {t:"Kuru ve güvenli toplanma alanları.", ok:false}
+        ],
+        exp: "Sel suyu hızlı yükselir. AI erken uyarı verse bile, kurallara uymak gerekir: dere yatağından ve bodrumlardan uzak durmak gibi."
+      },
+      {
+        name: "Görev 5",
+        tag: "Orman Yangını",
+        text: "Ormanda kamera ve ısı sensörleri var. AI burada ne yaparsa en faydalı olur?",
+        options: [
+          {t:"Duman/alev belirtilerini erken fark edip konum bilgisiyle ekipleri yönlendirir.", ok:true},
+          {t:"Ağaçların yapraklarını boyar.", ok:false},
+          {t:"Hiç ölçüm yapmadan 'yangın yok' der.", ok:false}
+        ],
+        exp: "AI erken tespit yaparsa yangın büyümeden müdahale edilebilir; doğa ve canlılar daha az zarar görür."
+      },
+      {
+        name: "Görev 6",
+        tag: "Fırtına / Hava Tahmini",
+        text: "AI ile hava tahmini daha iyi olursa günlük yaşamda ne işe yarar?",
+        options: [
+          {t:"Okul gezisi, ulaşım ve kıyafet seçimi gibi planları daha güvenli yaparız.", ok:true},
+          {t:"Havayı kontrol eder ve her gün güneş açtırır.", ok:false},
+          {t:"Sadece oyun skorunu artırır.", ok:false}
+        ],
+        exp: "Bu, bilimsel bilginin (ölçüm ve veri) günlük yaşamla ilişkisini gösterir: doğru tahmin → doğru plan."
+      }
+    ];
+
+    const totalEl = document.getElementById('total');
+    const progEl = document.getElementById('prog');
+    const scoreEl = document.getElementById('score');
+
+    const qnameEl = document.getElementById('qname');
+    const qtagEl = document.getElementById('qtag');
+    const qtextEl = document.getElementById('qtext');
+    const btnsEl = document.getElementById('btns');
+
+    const fbEl = document.getElementById('fb');
+    const fbIcon = document.getElementById('fbIcon');
+    const fbTitle = document.getElementById('fbTitle');
+    const fbText = document.getElementById('fbText');
+
+    const nextBtn = document.getElementById('next');
+    const restartBtn = document.getElementById('restart');
+
+    const gameEl = document.getElementById('game');
+    const endEl = document.getElementById('end');
+    const againBtn = document.getElementById('again');
+
+    let i = 0;
+    let score = 0;
+
+    totalEl.textContent = qs.length;
+
+    function render(){
+      const q = qs[i];
+      progEl.textContent = (i+1);
+      qnameEl.textContent = q.name;
+      qtagEl.textContent = q.tag;
+      qtextEl.textContent = q.text;
+
+      fbEl.classList.remove('show');
+      nextBtn.disabled = true;
+
+      btnsEl.innerHTML = "";
+      q.options.forEach((o) => {
+        const b = document.createElement('button');
+        b.textContent = o.t;
+        b.addEventListener('click', () => answer(b, o.ok, q.exp));
+        btnsEl.appendChild(b);
+      });
+    }
+
+    function lock(){
+      [...btnsEl.querySelectorAll('button')].forEach(b => b.disabled = true);
+    }
+
+    function answer(btn, ok, exp){
+      lock();
+      if(ok){
+        btn.classList.add('ok');
+        score++;
+        scoreEl.textContent = score;
+        fbIcon.textContent = "✓";
+        fbIcon.className = "icon ok";
+        fbTitle.textContent = "Doğru!";
+      } else {
+        btn.classList.add('bad');
+        // also mark the correct one
+        const correctBtn = [...btnsEl.querySelectorAll('button')][qs[i].options.findIndex(x=>x.ok)];
+        if(correctBtn) correctBtn.classList.add('ok');
+        fbIcon.textContent = "!";
+        fbIcon.className = "icon bad";
+        fbTitle.textContent = "Tekrar düşün!";
+      }
+      fbText.textContent = exp;
+      fbEl.classList.add('show');
+      nextBtn.disabled = false;
+      nextBtn.textContent = (i === qs.length-1) ? "🏁 Bitir" : "➡️ Sonraki";
+    }
+
+    function finish(){
+      gameEl.style.display = "none";
+      endEl.classList.add('show');
+    }
+
+    function reset(){
+      i = 0;
+      score = 0;
+      scoreEl.textContent = score;
+      gameEl.style.display = "block";
+      endEl.classList.remove('show');
+      render();
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if(i === qs.length-1) return finish();
+      i++;
+      render();
+    });
+
+    restartBtn.addEventListener('click', reset);
+    againBtn.addEventListener('click', reset);
+
+    render();
+  </script>
+</body>
+</html>
